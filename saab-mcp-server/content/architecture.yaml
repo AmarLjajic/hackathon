@@ -1,0 +1,50 @@
+saab_architecture:
+  version: "2.4"
+  classification: "INTERNAL"
+
+  principles:
+    - name: No direct database sharing
+      rule: Services may not directly access another service's database. Use the owning service's API.
+      severity: CRITICAL
+
+    - name: API Gateway mandatory
+      rule: All inter-service HTTP communication must route through the Saab API gateway (saab-gateway.internal).
+      severity: HIGH
+
+    - name: No outbound internet in production
+      rule: Production service containers have no outbound internet access. All external calls go via approved proxies.
+      severity: HIGH
+
+    - name: Dependency injection required
+      rule: All external service dependencies must be injected (not imported at module level) to enable testing.
+      severity: MEDIUM
+
+    - name: Event sourcing for state changes
+      rule: All significant state changes must be published as events to saab-eventbus.internal.
+      severity: MEDIUM
+
+  service_layers:
+    - layer: API
+      description: HTTP endpoints, request validation, auth enforcement
+      allowed_dependencies: [Service, Repository]
+      forbidden: [Database direct access]
+
+    - layer: Service
+      description: Business logic, orchestration
+      allowed_dependencies: [Repository, ExternalClient, EventPublisher]
+      forbidden: [HTTP request objects, direct DB calls]
+
+    - layer: Repository
+      description: Data access, ORM queries
+      allowed_dependencies: [Database]
+      forbidden: [Business logic, HTTP calls]
+
+  approved_databases:
+    - PostgreSQL 14+ (via saab-db-lib)
+    - Redis 7+ (session/cache only, via saab-cache-lib)
+
+  forbidden_patterns:
+    - Using sqlite in production
+    - Raw SQL strings (use ORM or parameterised queries)
+    - Storing secrets in environment variables (use Vault)
+    - Disabling SSL certificate verification

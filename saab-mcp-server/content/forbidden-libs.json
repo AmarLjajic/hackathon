@@ -1,0 +1,51 @@
+{
+  "banned": [
+    "pyjwt",
+    "python-jose",
+    "itsdangerous",
+    "pickle",
+    "yaml.load",
+    "md5",
+    "hashlib.md5",
+    "hashlib.sha1",
+    "Crypto.Cipher.DES",
+    "Crypto.Cipher.ARC4",
+    "flask",
+    "django",
+    "requests"
+  ],
+  "use_instead": {
+    "pyjwt": "saab_auth.jwt",
+    "python-jose": "saab_auth.jwt",
+    "pickle": "json or saab.serialization",
+    "yaml.load": "yaml.safe_load",
+    "md5": "hashlib.sha256",
+    "hashlib.md5": "hashlib.sha256",
+    "hashlib.sha1": "hashlib.sha256 or hashlib.sha3_256",
+    "flask": "saab-web-framework (internal)",
+    "django": "saab-web-framework (internal)",
+    "requests": "saab.http.client (wraps httpx with mTLS and audit)"
+  },
+  "approved": {
+    "python": [
+      "saab-auth-lib",
+      "saab-web-framework",
+      "saab-logging",
+      "saab-vault-client",
+      "saab-http-client",
+      "pydantic",
+      "httpx",
+      "sqlalchemy",
+      "alembic",
+      "pytest",
+      "ruff",
+      "mypy",
+      "yaml (safe_load only)"
+    ]
+  },
+  "notes": {
+    "requests": "Banned because it does not enforce mTLS. Use saab.http.client which enables mutual TLS automatically.",
+    "flask": "Banned — lacks Saab security middleware. Use saab-web-framework which includes rate limiting, audit hooks, and security headers.",
+    "pyjwt": "Banned — does not enforce RS256 or key rotation. Use saab_auth.jwt."
+  }
+}
